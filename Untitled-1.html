@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FAXR MADAD KONSALT - Operatsiyalar Simulyatori</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; background-color: #f3f4f6; }
+        .flash-green { animation: flashGreen 1s; }
+        .flash-red { animation: flashRed 1s; }
+        @keyframes flashGreen { 0% { background-color: #86efac; } 100% { background-color: white; } }
+        @keyframes flashRed { 0% { background-color: #fca5a5; } 100% { background-color: white; } }
+        .card { transition: all 0.3s ease; }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-6xl mx-auto space-y-6">
+        <!-- Header -->
+        <div class="bg-blue-900 text-white rounded-xl p-6 shadow-lg text-center relative overflow-hidden">
+            <div class="absolute top-0 left-0 w-full h-full opacity-10 pointer-events-none" style="background-image: radial-gradient(circle, #ffffff 1px, transparent 1px); background-size: 20px 20px;"></div>
+            <h1 class="text-3xl font-bold mb-2"><i class="fas fa-balance-scale mr-2"></i>FAXR MADAD KONSALT</h1>
+            <p class="text-blue-200 text-lg">Buxgalteriya Maktabi - 8 turdagi operatsiyalar simulyatori</p>
+        </div>
+
+        <!-- Formula Display -->
+        <div class="bg-white rounded-xl shadow p-4 text-center text-xl font-semibold border-b-4 border-blue-900">
+            Asosiy Buxgalteriya Tengligi:<br>
+            <span class="text-blue-600">AKTIVLAR</span> = <span class="text-purple-600">MAJBURIYATLAR</span> + <span class="text-green-600">KAPITAL</span> + (<span class="text-emerald-500">DAROMAD</span> - <span class="text-red-500">XARAJAT</span>)
+        </div>
+
+        <!-- Dashboard / Balans -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            
+            <!-- AKTIVLAR (Chap tomon) -->
+            <div class="bg-blue-50 rounded-xl p-6 shadow border border-blue-100">
+                <h2 class="text-2xl font-bold text-blue-800 mb-4 text-center border-b pb-2">AKTIVLAR (A)</h2>
+                <div id="card-aktiv" class="card bg-white p-6 rounded-lg shadow-sm text-center border-l-4 border-blue-500">
+                    <div class="text-sm text-gray-500 uppercase font-bold">Jami Aktivlar</div>
+                    <div class="text-3xl font-bold text-blue-700 mt-2" id="val-aktiv">10 000 000</div>
+                </div>
+                <div class="mt-4 text-center text-sm text-gray-600 font-medium">
+                    Jami Chap Tomon: <span id="total-left" class="text-lg font-bold text-blue-900">10 000 000</span>
+                </div>
+            </div>
+
+            <!-- PASSIVLAR (O'ng tomon) -->
+            <div class="bg-purple-50 rounded-xl p-6 shadow border border-purple-100">
+                <h2 class="text-2xl font-bold text-purple-800 mb-4 text-center border-b pb-2">PASSIVLAR (M + K)</h2>
+                <div class="grid grid-cols-2 gap-4">
+                    <div id="card-majburiyat" class="card bg-white p-4 rounded-lg shadow-sm text-center border-l-4 border-purple-500">
+                        <div class="text-xs text-gray-500 uppercase font-bold">Majburiyatlar (M)</div>
+                        <div class="text-xl font-bold text-purple-700 mt-1" id="val-majburiyat">5 000 000</div>
+                    </div>
+                    <div id="card-kapital" class="card bg-white p-4 rounded-lg shadow-sm text-center border-l-4 border-green-500">
+                        <div class="text-xs text-gray-500 uppercase font-bold">Asosiy Kapital (K)</div>
+                        <div class="text-xl font-bold text-green-700 mt-1" id="val-kapital">5 000 000</div>
+                    </div>
+                    <div id="card-daromad" class="card bg-white p-4 rounded-lg shadow-sm text-center border-l-4 border-emerald-500">
+                        <div class="text-xs text-gray-500 uppercase font-bold">Daromadlar (+)</div>
+                        <div class="text-xl font-bold text-emerald-600 mt-1" id="val-daromad">0</div>
+                    </div>
+                    <div id="card-xarajat" class="card bg-white p-4 rounded-lg shadow-sm text-center border-l-4 border-red-500">
+                        <div class="text-xs text-gray-500 uppercase font-bold">Xarajatlar (-)</div>
+                        <div class="text-xl font-bold text-red-600 mt-1" id="val-xarajat">0</div>
+                    </div>
+                </div>
+                <div class="mt-4 text-center text-sm text-gray-600 font-medium">
+                    Jami O'ng Tomon: <span id="total-right" class="text-lg font-bold text-purple-900">10 000 000</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Boshqaruv paneli -->
+        <div class="bg-white rounded-xl shadow p-6 border border-gray-200">
+            <h3 class="text-xl font-bold mb-4 text-gray-800"><i class="fas fa-keyboard mr-2"></i>Yangi operatsiya kiritish</h3>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                <div class="col-span-1 md:col-span-2">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Operatsiya turini tanlang:</label>
+                    <select id="op-type" class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-blue-500 outline-none transition">
+                        <option value="1">1-tur: Pul berib tovar oldik (Aktiv ichida almashinuv)</option>
+                        <option value="2">2-tur: Kreditga tovar olindi (Aktiv ↑, Majburiyat ↑)</option>
+                        <option value="3">3-tur: Bank qarzini to'ladik (Aktiv ↓, Majburiyat ↓)</option>
+                        <option value="4">4-tur: Qisqa muddatli qarz uzoq muddatliga o'tdi (Majburiyat ichida)</option>
+                        <option value="5">5-tur: Xizmat ko'rsatildi, pul olindi (Aktiv ↑, Daromad ↑)</option>
+                        <option value="6">6-tur: Avans bo'yicha xizmat ko'rsatildi (Majburiyat ↓, Daromad ↑)</option>
+                        <option value="7">7-tur: Material ishlab chiqarishga sarflandi (Aktiv ↓, Xarajat ↑)</option>
+                        <option value="8">8-tur: Ish haqi hisoblandi, to'lanmadi (Majburiyat ↑, Xarajat ↑)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Summa (so'm):</label>
+                    <input type="number" id="op-amount" value="500000" min="0" step="10000" class="w-full border border-gray-300 rounded-lg p-2.5 focus:ring-2 focus:ring-blue-500 outline-none transition">
+                </div>
+            </div>
+            
+            <div class="mt-4 flex justify-between items-center">
+                <div id="error-msg" class="text-red-500 text-sm font-medium hidden">Iltimos, to'g'ri summa kiriting!</div>
+                <button onclick="executeOperation()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-6 rounded-lg transition shadow flex-1 md:flex-none md:ml-auto w-full md:w-auto">
+                    Bajarish <i class="fas fa-arrow-right ml-2"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Tarix jurnali -->
+        <div class="bg-white rounded-xl shadow overflow-hidden border border-gray-200">
+            <div class="bg-gray-50 px-6 py-4 border-b border-gray-200">
+                <h3 class="text-lg font-bold text-gray-800"><i class="fas fa-list-ul mr-2"></i>Operatsiyalar Jurnali</h3>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm text-left text-gray-500">
+                    <thead class="text-xs text-gray-700 uppercase bg-gray-100">
+                        <tr>
+                            <th class="px-6 py-3">№</th>
+                            <th class="px-6 py-3">Operatsiya turi</th>
+                            <th class="px-6 py-3">Ta'sir</th>
+                            <th class="px-6 py-3 text-right">Summa</th>
+                            <th class="px-6 py-3 text-center">Balans holati</th>
+                        </tr>
+                    </thead>
+                    <tbody id="history-log">
+                        <tr class="bg-white border-b">
+                            <td class="px-6 py-4">0</td>
+                            <td class="px-6 py-4 font-medium text-gray-900">Boshlang'ich qoldiq</td>
+                            <td class="px-6 py-4">-</td>
+                            <td class="px-6 py-4 text-right font-bold text-gray-600">-</td>
+                            <td class="px-6 py-4 text-center"><span class="bg-green-100 text-green-800 text-xs font-semibold px-2.5 py-0.5 rounded">Teng</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Modal (Message Box) -->
+    <div id="custom-modal" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center z-50">
+        <div class="bg-white rounded-xl p-6 max-w-sm w-full mx-4 shadow-2xl transform transition-all">
+            <div class="text-center">
+                <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100 mb-4">
+                    <i class="fas fa-exclamation-triangle text-red-600 text-xl"></i>
+                </div>
+                <h3 class="text-lg leading-6 font-medium text-gray-900" id="modal-title">Xatolik</h3>
+                <div class="mt-2">
+                    <p class="text-sm text-gray-500" id="modal-message">Xabar matni...</p>
+                </div>
+                <div class="mt-5">
+                    <button type="button" onclick="closeModal()" class="w-full inline-flex justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-blue-600 text-base font-medium text-white hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 sm:text-sm">
+                        Tushunarli
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Boshlang'ich qiymatlar (O'zbekiston BHMS asosida mantiq)
+        let state = {
+            aktiv: 10000000,
+            majburiyat: 5000000,
+            kapital: 5000000,
+            daromad: 0,
+            xarajat: 0,
+            counter: 0
+        };
+
+        // Sonlarni formatlash (Masalan: 10 000 000)
+        const formatMoney = (num) => {
+            return num.toLocaleString('ru-RU');
+        };
+
+        // UI ni yangilash
+        const updateUI = () => {
+            document.getElementById('val-aktiv').innerText = formatMoney(state.aktiv);
+            document.getElementById('val-majburiyat').innerText = formatMoney(state.majburiyat);
+            document.getElementById('val-kapital').innerText = formatMoney(state.kapital);
+            document.getElementById('val-daromad').innerText = formatMoney(state.daromad);
+            document.getElementById('val-xarajat').innerText = formatMoney(state.xarajat);
+
+            const totalLeft = state.aktiv;
+            const totalRight = state.majburiyat + state.kapital + state.daromad - state.xarajat;
+
+            document.getElementById('total-left').innerText = formatMoney(totalLeft);
+            document.getElementById('total-right').innerText = formatMoney(totalRight);
+
+            // Balans tengligini tekshirish (vizual qo'shimcha)
+            if(totalLeft === totalRight) {
+                document.getElementById('total-left').classList.replace('text-red-600', 'text-blue-900');
+                document.getElementById('total-right').classList.replace('text-red-600', 'text-purple-900');
+            } else {
+                document.getElementById('total-left').classList.add('text-red-600');
+                document.getElementById('total-right').classList.add('text-red-600');
+            }
+        };
+
+        // Animatsiya qo'shish
+        const highlightCard = (cardId, type) => {
+            const el = document.getElementById(cardId);
+            el.classList.remove('flash-green', 'flash-red');
+            void el.offsetWidth; // trigger reflow
+            el.classList.add(type === 'up' ? 'flash-green' : 'flash-red');
+        };
+
+        // Modalni ko'rsatish
+        const showModal = (title, message) => {
+            document.getElementById('modal-title').innerText = title;
+            document.getElementById('modal-message').innerText = message;
+            document.getElementById('custom-modal').classList.remove('hidden');
+        };
+
+        const closeModal = () => {
+            document.getElementById('custom-modal').classList.add('hidden');
+        };
+
+        // Operatsiyani bajarish
+        const executeOperation = () => {
+            const opType = parseInt(document.getElementById('op-type').value);
+            const amount = parseFloat(document.getElementById('op-amount').value);
+
+            if (isNaN(amount) || amount <= 0) {
+                showModal("Noto'g'ri summa", "Iltimos, noldan katta bo'lgan to'g'ri summa kiriting.");
+                return;
+            }
+
+            // Aktiv yetishmovchiligini tekshirish
+            if ((opType === 3 || opType === 7) && state.aktiv < amount) {
+                showModal("Mablag' yetarli emas", "Aktivlar summasi yetarli emas. Operatsiya bekor qilindi.");
+                return;
+            }
+            if ((opType === 3 || opType === 6) && state.majburiyat < amount) {
+                showModal("Majburiyat yetarli emas", "Majburiyatlar summasi qoplash uchun yetarli emas.");
+                return;
+            }
+
+            state.counter++;
+            let description = "";
+            let impact = "";
+
+            // 8 ta tur mantiqi
+            switch(opType) {
+                case 1:
+                    // Aktiv ichida (A+ A-)
+                    description = "1-tur: Pul berib tovar oldik";
+                    impact = "Aktiv (Pul) ↓, Aktiv (Tovar) ↑";
+                    highlightCard('card-aktiv', 'up'); // Vizual o'zgarmaydi, lekin harakat bo'ldi
+                    break;
+                case 2:
+                    // A+ M+
+                    state.aktiv += amount;
+                    state.majburiyat += amount;
+                    description = "2-tur: Kreditga tovar olindi";
+                    impact = "Aktiv ↑, Majburiyat ↑";
+                    highlightCard('card-aktiv', 'up');
+                    highlightCard('card-majburiyat', 'up');
+                    break;
+                case 3:
+                    // A- M-
+                    state.aktiv -= amount;
+                    state.majburiyat -= amount;
+                    description = "3-tur: Bank qarzini to'ladik";
+                    impact = "Aktiv ↓, Majburiyat ↓";
+                    highlightCard('card-aktiv', 'down');
+                    highlightCard('card-majburiyat', 'down');
+                    break;
+                case 4:
+                    // Passiv ichida (M+ M-)
+                    description = "4-tur: Qisqa qarz uzoqqa o'tdi";
+                    impact = "Majburiyat ichida siljish";
+                    highlightCard('card-majburiyat', 'up');
+                    break;
+                case 5:
+                    // A+ D+
+                    state.aktiv += amount;
+                    state.daromad += amount;
+                    description = "5-tur: Xizmat ko'rsatildi, pul olindi";
+                    impact = "Aktiv ↑, Daromad ↑";
+                    highlightCard('card-aktiv', 'up');
+                    highlightCard('card-daromad', 'up');
+                    break;
+                case 6:
+                    // M- D+
+                    state.majburiyat -= amount;
+                    state.daromad += amount;
+                    description = "6-tur: Avans bo'yicha xizmat ko'rsatildi";
+                    impact = "Majburiyat ↓, Daromad ↑";
+                    highlightCard('card-majburiyat', 'down');
+                    highlightCard('card-daromad', 'up');
+                    break;
+                case 7:
+                    // A- X+
+                    state.aktiv -= amount;
+                    state.xarajat += amount;
+                    description = "7-tur: Material sarflandi";
+                    impact = "Aktiv ↓, Xarajat ↑";
+                    highlightCard('card-aktiv', 'down');
+                    highlightCard('card-xarajat', 'up');
+                    break;
+                case 8:
+                    // M+ X+
+                    state.majburiyat += amount;
+                    state.xarajat += amount;
+                    description = "8-tur: Ish haqi hisoblandi, to'lanmadi";
+                    impact = "Majburiyat ↑, Xarajat ↑";
+                    highlightCard('card-majburiyat', 'up');
+                    highlightCard('card-xarajat', 'up');
+                    break;
+            }
+
+            updateUI();
+            addLog(description, impact, amount);
+        };
+
+        // Tarixga qo'shish
+        const addLog = (desc, impact, amount) => {
+            const tbody = document.getElementById('history-log');
+            const tr = document.createElement('tr');
+            tr.className = "bg-white border-b hover:bg-gray-50 transition";
+            tr.innerHTML = `
+                <td class="px-6 py-4 font-medium">${state.counter}</td>
+                <td class="px-6 py-4">${desc}</td>
+                <td class="px-6 py-4 text-xs font-semibold text-blue-600">${impact}</td>
+                <td class="px-6 py-4 text-right font-bold text-gray-700">${formatMoney(amount)}</td>
+                <td class="px-6 py-4 text-center"><span class="bg-green-100 text-green-800 text-xs font-semibold px-2.5 py-0.5 rounded">Teng</span></td>
+            `;
+            tbody.prepend(tr); // Eng yangisi tepada
+        };
+
+        // Dastlabki render
+        updateUI();
+    </script>
+</body>
+</html>
